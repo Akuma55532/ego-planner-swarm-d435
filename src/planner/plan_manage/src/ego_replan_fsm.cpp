@@ -14,6 +14,7 @@ namespace ego_planner
     have_odom_ = false;
     have_recv_pre_agent_ = false;
 
+    node_->declare_parameter("fsm/goal_height", 1.0);
     node_->declare_parameter("fsm/flight_type", -1);
     node_->declare_parameter("fsm/thresh_replan_time", -1.0);
     node_->declare_parameter("fsm/thresh_no_replan_meter", -1.0);
@@ -237,11 +238,24 @@ namespace ego_planner
     if (msg->pose.position.z < -0.1)
       return;
 
-    cout << "Triggered!" << endl;
-
+    double height = 1.0;
+    const auto &map = planner_manager_->grid_map_;
+    if (map->isD435())
+    {
+      if (!have_odom_ || !map->depthMapReady() ||
+          (exec_state_ != WAIT_TARGET && exec_state_ != EXEC_TRAJ))
+      {
+        RCLCPP_WARN(node_->get_logger(), "Goal rejected: wait for synchronized D435 map and planner readiness");
+        return;
+      }
+      height = msg->pose.position.z;
+      if (height == 0.0)
+        height = node_->get_parameter("fsm/goal_height").as_double();
+      if (!std::isfinite(height) || height <= 0.0)
+        return;
+    }
     init_pt_ = odom_pos_;
-
-    Eigen::Vector3d end_wp(msg->pose.position.x, msg->pose.position.y, 1.0);
+    Eigen::Vector3d end_wp(msg->pose.position.x, msg->pose.position.y, height);
 
     planNextWaypoint(end_wp);
   }

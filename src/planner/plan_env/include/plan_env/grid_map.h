@@ -9,6 +9,7 @@
 #include <random>
 #include <nav_msgs/msg/odometry.hpp>
 #include <queue>
+#include <sensor_msgs/msg/camera_info.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <tuple>
 #include <visualization_msgs/msg/marker.hpp>
@@ -188,6 +189,8 @@ public:
   void publishDepth();
 
   bool hasDepthObservation();
+  bool isD435() const { return d435_; }
+  bool depthMapReady() const { return map_ready_ && !md_.flag_depth_odom_timeout_; }
   bool odomValid();
   void getRegion(Eigen::Vector3d &ori, Eigen::Vector3d &size);
   inline double getResolution();
@@ -236,6 +239,10 @@ private:
   typedef shared_ptr<message_filters::Synchronizer<SyncPolicyImageOdom>> SynchronizerImageOdom;
 
   rclcpp::Node::SharedPtr node_;
+  bool d435_ = false;
+  bool map_ready_ = false;
+  std::string depth_frame_;
+  rclcpp::Subscription<sensor_msgs::msg::CameraInfo>::SharedPtr info_sub_;
   std::shared_ptr<message_filters::Subscriber<sensor_msgs::msg::Image>> depth_sub_;
   std::shared_ptr<message_filters::Subscriber<geometry_msgs::msg::PoseStamped>> pose_sub_;
   std::shared_ptr<message_filters::Subscriber<nav_msgs::msg::Odometry>> odom_sub_;

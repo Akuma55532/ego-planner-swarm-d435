@@ -1,3 +1,5 @@
+实机使用 ROS 2 Humble 和 D435 时，请先阅读 [D435 实机启动与验收](D435.md)。下文为原仿真说明。
+
 # Usage
 ## 1. Required Libraries 
 * vtk (A dependency library for PCL installation, need to check Qt during compilation)
